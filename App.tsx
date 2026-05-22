@@ -1,13 +1,13 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import {NavigationContainer} from '@react-navigation/native';
 import AppNavigator from './src/navigation/AppNavigator';
+import Toast from 'react-native-toast-message';
 
-function App(): React.JSX.Element {
+export default function App() {
   return (
     <NavigationContainer>
       <AppNavigator />
+      <Toast />
     </NavigationContainer>
   );
 }
-
-export default App;

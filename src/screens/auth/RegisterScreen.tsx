@@ -10,41 +10,68 @@ import {
   StyleSheet,
 } from 'react-native';
 
+import Icon from 'react-native-vector-icons/Feather';
+import Toast from 'react-native-toast-message';
+
 const RegisterScreen = ({navigation}: any) => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [name, setName] = useState('admin');
+  const [email, setEmail] = useState('admin@bms.io');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [phone, setPhone] = useState('');
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const [agree, setAgree] = useState(true);
+
+  const handleRegister = () => {
+    if (!agree) {
+      Toast.show({
+        type: 'error',
+        text1: 'Please accept Terms & Condition',
+      });
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Toast.show({
+        type: 'error',
+        text1: 'Passwords do not match',
+      });
+      return;
+    }
+
+    Toast.show({
+      type: 'success',
+      text1: 'Registered Successfully 🎉',
+    });
+
+    setTimeout(() => {
+      navigation.navigate('Login');
+    }, 1000);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar
-        backgroundColor="#EEF3F1"
-        barStyle="dark-content"
-      />
+      <StatusBar backgroundColor="#F2F4F7" barStyle="dark-content" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}>
-
+        
         {/* TOP SECTION */}
         <View style={styles.topSection}>
-
-          {/* LOGO */}
           <View style={styles.logoContainer}>
-            <Text style={styles.logoIcon}>🔋</Text>
+            <Icon name="battery-charging" size={34} color="#00E676" />
           </View>
 
-          {/* TITLE */}
           <Text style={styles.logoTitle}>BMS</Text>
 
-          {/* SUBTITLE */}
           <Text style={styles.logoSubtitle}>
             BATTERY MANAGEMENT SYSTEM
           </Text>
 
-          {/* DESCRIPTION */}
           <Text style={styles.description}>
             Monitor, Protect and Optimize your battery{'\n'}
             performance in real-time.
@@ -53,11 +80,7 @@ const RegisterScreen = ({navigation}: any) => {
 
         {/* FORM SECTION */}
         <View style={styles.formSection}>
-
-          {/* HEADING */}
-          <Text style={styles.heading}>
-            Create Account 🎉
-          </Text>
+          <Text style={styles.heading}>Create Account 🎉</Text>
 
           <Text style={styles.headingSub}>
             Join and start learning today.
@@ -71,7 +94,7 @@ const RegisterScreen = ({navigation}: any) => {
               value={name}
               onChangeText={setName}
               placeholder="admin"
-              placeholderTextColor="#8FA0B8"
+              placeholderTextColor="#A1AEC4"
               style={styles.input}
             />
           </View>
@@ -84,7 +107,7 @@ const RegisterScreen = ({navigation}: any) => {
               value={email}
               onChangeText={setEmail}
               placeholder="admin@bms.io"
-              placeholderTextColor="#8FA0B8"
+              placeholderTextColor="#A1AEC4"
               keyboardType="email-address"
               style={styles.input}
             />
@@ -99,12 +122,20 @@ const RegisterScreen = ({navigation}: any) => {
                 value={password}
                 onChangeText={setPassword}
                 placeholder="Enter your password"
-                placeholderTextColor="#8FA0B8"
-                secureTextEntry
+                placeholderTextColor="#A1AEC4"
+                secureTextEntry={!showPassword}
                 style={styles.passwordInput}
               />
 
-              <Text style={styles.eye}>👁️</Text>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setShowPassword(!showPassword)}>
+                <Icon
+                  name={showPassword ? 'eye-off' : 'eye'}
+                  size={24}
+                  color="#000"
+                />
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -117,12 +148,22 @@ const RegisterScreen = ({navigation}: any) => {
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
                 placeholder="Re-enter your password"
-                placeholderTextColor="#8FA0B8"
-                secureTextEntry
+                placeholderTextColor="#A1AEC4"
+                secureTextEntry={!showConfirmPassword}
                 style={styles.passwordInput}
               />
 
-              <Text style={styles.eye}>🙈</Text>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() =>
+                  setShowConfirmPassword(!showConfirmPassword)
+                }>
+                <Icon
+                  name={showConfirmPassword ? 'eye' : 'eye-off'}
+                  size={24}
+                  color="#000"
+                />
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -134,45 +175,62 @@ const RegisterScreen = ({navigation}: any) => {
               value={phone}
               onChangeText={setPhone}
               placeholder="Enter your phone number"
-              placeholderTextColor="#8FA0B8"
+              placeholderTextColor="#A1AEC4"
               keyboardType="phone-pad"
               style={styles.input}
             />
           </View>
 
           {/* TERMS */}
-          <View style={styles.termsContainer}>
-
-            <View style={styles.checkbox}>
-              <Text style={styles.check}>✓</Text>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            style={styles.termsContainer}
+            onPress={() => setAgree(!agree)}>
+            
+            <View
+              style={[
+                styles.checkbox,
+                agree && styles.checkboxActive,
+              ]}>
+              {agree && (
+                <Icon name="check" size={18} color="#FFF" />
+              )}
             </View>
 
             <Text style={styles.termsText}>
               I agree to the Terms & Condition
             </Text>
-          </View>
+          </TouchableOpacity>
 
-          {/* SIGN UP */}
-          <TouchableOpacity style={styles.signUpButton}>
-            <Text style={styles.signUpText}>
-              SIGN UP
-            </Text>
+          {/* BUTTON */}
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={styles.signUpButton}
+            onPress={handleRegister}>
+            
+            <Text style={styles.signUpText}>SIGN UP</Text>
           </TouchableOpacity>
 
           {/* DIVIDER */}
           <View style={styles.dividerRow}>
             <View style={styles.line} />
 
-            <Text style={styles.orText}>
-              OR
-            </Text>
+            <Text style={styles.orText}>OR</Text>
 
             <View style={styles.line} />
           </View>
 
           {/* GOOGLE */}
-          <TouchableOpacity style={styles.googleButton}>
-            <Text style={styles.googleIcon}>🌐</Text>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            style={styles.googleButton}>
+            
+            <Icon
+              name="chrome"
+              size={28}
+              color="#4285F4"
+              style={{marginRight: 14}}
+            />
 
             <Text style={styles.googleText}>
               Continue with Google
@@ -181,48 +239,38 @@ const RegisterScreen = ({navigation}: any) => {
 
           {/* LOGIN */}
           <TouchableOpacity
-            onPress={() => navigation.navigate('Login')}
-            style={{marginBottom: 55}}>
-
+            activeOpacity={0.7}
+            onPress={() => navigation.navigate('Login')}>
+            
             <Text style={styles.loginText}>
               Don’t have any account?
-              <Text style={styles.loginGreen}>
-                {' '}Sign Up
-              </Text>
+              <Text style={styles.loginGreen}> Sign Up</Text>
             </Text>
           </TouchableOpacity>
 
           {/* BOTTOM PILLS */}
           <View style={styles.bottomPills}>
-
             <View style={styles.pill}>
               <View style={styles.greenDot} />
-
-              <Text style={styles.pillText}>
-                Real-time
-              </Text>
+              <Text style={styles.pillText}>Real-time</Text>
             </View>
 
             <View style={styles.pill}>
               <View style={styles.greenDot} />
-
-              <Text style={styles.pillText}>
-                Smart Alerts
-              </Text>
+              <Text style={styles.pillText}>Smart Alerts</Text>
             </View>
 
             <View style={styles.pill}>
               <View style={styles.greenDot} />
-
-              <Text style={styles.pillText}>
-                Analytics
-              </Text>
+              <Text style={styles.pillText}>Analytics</Text>
             </View>
-
           </View>
 
+          {/* FOOTER */}
+          <Text style={styles.footerText}>
+            © 2025 BMS Platform. All rights reserved.
+          </Text>
         </View>
-
       </ScrollView>
     </SafeAreaView>
   );
@@ -233,7 +281,7 @@ export default RegisterScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F7F7F7',
+    backgroundColor: '#FFFFFF',
   },
 
   scrollContent: {
@@ -241,60 +289,57 @@ const styles = StyleSheet.create({
   },
 
   topSection: {
-    backgroundColor: '#EEF3F1',
+    backgroundColor: '#F2F4F7',
     alignItems: 'center',
-    paddingTop: 48,
-    paddingBottom: 60,
+    paddingTop: 58,
+    paddingBottom: 58,
   },
 
   logoContainer: {
-    width: 105,
-    height: 105,
-    borderRadius: 26,
-    borderWidth: 2,
+    width: 98,
+    height: 98,
+    borderRadius: 28,
+    borderWidth: 1.7,
     borderColor: '#00E676',
-    backgroundColor: '#DDF2E7',
+    backgroundColor: '#EAF7F0',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 28,
-  },
-
-  logoIcon: {
-    fontSize: 40,
-    color: '#00E676',
+    marginBottom: 26,
   },
 
   logoTitle: {
-    fontSize: 52,
+    fontSize: 44,
     fontWeight: '900',
     color: '#071126',
-    marginBottom: 10,
+    marginBottom: 6,
+    letterSpacing: -1,
   },
 
   logoSubtitle: {
-    fontSize: 14,
-    color: '#6F7D98',
+    fontSize: 13,
+    color: '#74829C',
     letterSpacing: 4,
     fontWeight: '600',
   },
 
   description: {
-    marginTop: 35,
+    marginTop: 30,
     textAlign: 'center',
     fontSize: 17,
-    color: '#4D5D76',
-    lineHeight: 34,
-    paddingHorizontal: 35,
+    color: '#55657F',
+    lineHeight: 30,
+    paddingHorizontal: 40,
+    fontWeight: '500',
   },
 
   formSection: {
-    paddingHorizontal: 30,
-    paddingTop: 45,
+    paddingHorizontal: 28,
+    paddingTop: 34,
   },
 
   heading: {
     textAlign: 'center',
-    fontSize: 42,
+    fontSize: 36,
     fontWeight: '900',
     color: '#071126',
   },
@@ -302,39 +347,41 @@ const styles = StyleSheet.create({
   headingSub: {
     textAlign: 'center',
     fontSize: 17,
-    color: '#72809A',
-    marginTop: 16,
-    marginBottom: 52,
+    color: '#73819A',
+    marginTop: 12,
+    marginBottom: 44,
+    fontWeight: '500',
   },
 
   fieldContainer: {
-    marginBottom: 30,
+    marginBottom: 28,
   },
 
   label: {
-    color: '#4D5D76',
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 14,
+    color: '#4F5F79',
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: 12,
   },
 
   input: {
-    height: 72,
-    borderWidth: 1.5,
-    borderColor: '#D5D9E1',
+    height: 68,
+    borderWidth: 1.3,
+    borderColor: '#D8DEE7',
     borderRadius: 18,
-    backgroundColor: '#FFF',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 24,
     fontSize: 17,
-    color: '#000',
+    color: '#111',
+    fontWeight: '500',
   },
 
   passwordBox: {
-    height: 72,
-    borderWidth: 1.5,
-    borderColor: '#D5D9E1',
+    height: 68,
+    borderWidth: 1.3,
+    borderColor: '#D8DEE7',
     borderRadius: 18,
-    backgroundColor: '#FFF',
+    backgroundColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 24,
@@ -343,113 +390,107 @@ const styles = StyleSheet.create({
   passwordInput: {
     flex: 1,
     fontSize: 17,
-    color: '#000',
-  },
-
-  eye: {
-    fontSize: 22,
+    color: '#111',
+    fontWeight: '500',
   },
 
   termsContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 10,
-    marginBottom: 45,
+    marginTop: 4,
+    marginBottom: 36,
   },
 
   checkbox: {
-    width: 34,
-    height: 34,
+    width: 32,
+    height: 32,
     borderRadius: 8,
-    backgroundColor: '#1D7CF2',
+    borderWidth: 2,
+    borderColor: '#1D7CF2',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 16,
+    marginRight: 14,
+    backgroundColor: '#FFF',
   },
 
-  check: {
-    color: '#FFF',
-    fontSize: 22,
-    fontWeight: 'bold',
+  checkboxActive: {
+    backgroundColor: '#1D7CF2',
   },
 
   termsText: {
-    color: '#4A56E2',
+    color: '#4C57E6',
     fontSize: 17,
     fontWeight: '500',
   },
 
   signUpButton: {
-    height: 76,
+    height: 72,
     backgroundColor: '#00E676',
     borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 65,
+    marginBottom: 54,
 
     shadowColor: '#00E676',
     shadowOffset: {
       width: 0,
-      height: 10,
+      height: 8,
     },
     shadowOpacity: 0.25,
     shadowRadius: 10,
-
     elevation: 8,
   },
 
   signUpText: {
     color: '#000',
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '900',
+    letterSpacing: 0.5,
   },
 
   dividerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 55,
+    marginBottom: 42,
   },
 
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: '#D9DEE5',
+    backgroundColor: '#E1E5EC',
   },
 
   orText: {
     marginHorizontal: 24,
-    color: '#98A5BB',
-    fontSize: 18,
+    color: '#9AA7BC',
+    fontSize: 16,
     fontWeight: '700',
   },
 
   googleButton: {
-    height: 78,
-    borderWidth: 1.5,
-    borderColor: '#D5D9E1',
+    height: 70,
+    borderWidth: 1.3,
+    borderColor: '#D8DEE7',
     borderRadius: 18,
     backgroundColor: '#FFF',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 55,
-  },
-
-  googleIcon: {
-    fontSize: 34,
-    marginRight: 14,
+    marginBottom: 46,
   },
 
   googleText: {
-    color: '#4C5B74',
-    fontSize: 19,
+    color: '#52627C',
+    fontSize: 18,
     fontWeight: '600',
   },
 
   loginText: {
     textAlign: 'center',
-    color: '#70809A',
-    fontSize: 17,
+    color: '#71819B',
+    fontSize: 16,
+    marginBottom: 48,
+    fontWeight: '500',
   },
 
   loginGreen: {
@@ -459,42 +500,48 @@ const styles = StyleSheet.create({
 
   bottomPills: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 46,
   },
 
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#D9DEE5',
-    borderRadius: 999,
-    paddingHorizontal: 18,
+    borderColor: '#DDE2EA',
+    borderRadius: 50,
+    paddingHorizontal: 16,
     paddingVertical: 10,
-    marginHorizontal: 5,
 
     shadowColor: '#000',
     shadowOffset: {
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.04,
     shadowRadius: 4,
-
     elevation: 2,
   },
 
   greenDot: {
-    width: 10,
-    height: 10,
+    width: 9,
+    height: 9,
     borderRadius: 5,
     backgroundColor: '#00E676',
-    marginRight: 10,
+    marginRight: 8,
   },
 
   pillText: {
-    color: '#53627C',
-    fontSize: 15,
+    color: '#55657F',
+    fontSize: 14,
     fontWeight: '600',
+  },
+
+  footerText: {
+    textAlign: 'center',
+    color: '#A4B0C2',
+    fontSize: 14,
+    marginBottom: 10,
   },
 });

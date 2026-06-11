@@ -1,11 +1,21 @@
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 
-/**
- * Metro configuration
- * https://reactnative.dev/docs/metro
- *
- * @type {import('@react-native/metro-config').MetroConfig}
- */
-const config = {};
+const defaultConfig = getDefaultConfig(__dirname);
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+const config = {
+  resolver: {
+    blockList: [
+      // Android build outputs
+      /android\/build\/.*/,
+
+      // C++ / NDK builds
+      /\.cxx\/.*/,
+
+      // Codegen folders (safe catch-all)
+      /node_modules.*android\/build\/generated\/source\/codegen.*/,
+      /node_modules.*build\/generated\/source\/codegen.*/,
+    ],
+  },
+};
+
+module.exports = mergeConfig(defaultConfig, config);

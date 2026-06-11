@@ -4,7 +4,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ProfileScreen: React.FC = () => {
 	const onEdit = () => {
-		// dummy action
 		console.log('Edit profile tapped');
 	};
 

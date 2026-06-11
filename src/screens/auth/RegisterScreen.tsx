@@ -1,6 +1,5 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
-  SafeAreaView,
   View,
   Text,
   TextInput,
@@ -9,13 +8,16 @@ import {
   StatusBar,
   StyleSheet,
 } from 'react-native';
-
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Toast from 'react-native-toast-message';
+import { registerUser } from '../../api/auth';
+import { loginWithGoogle, loginWithMicrosoft } from '../../api/auth.oauth';
 
-const RegisterScreen = ({navigation}: any) => {
-  const [name, setName] = useState('admin');
-  const [email, setEmail] = useState('admin@bms.io');
+const RegisterScreen = ({ navigation }: any) => {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [phone, setPhone] = useState('');
@@ -23,33 +25,127 @@ const RegisterScreen = ({navigation}: any) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [agree, setAgree] = useState(true);
+  const [agree, setAgree] = useState(false);
+  const [phoneError, setPhoneError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleRegister = () => {
-    if (!agree) {
+  const validateEmail = (email: string) => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      return 'Please enter a valid email address';
+    }
+    return '';
+  };
+
+  const validatePassword = (password: string) => {
+    const minLength = /.{6,}/;
+    const upperCase = /[A-Z]/;
+    const lowerCase = /[a-z]/;
+    const number = /[0-9]/;
+    const specialChar = /[!@#$%^&*(),.?":{}|<>]/;
+
+    if (!minLength.test(password)) {
+      return 'Password must be at least 6 characters';
+    }
+    if (!upperCase.test(password)) {
+      return 'Password must include at least 1 uppercase letter';
+    }
+    if (!lowerCase.test(password)) {
+      return 'Password must include at least 1 lowercase letter';
+    }
+    if (!number.test(password)) {
+      return 'Password must include at least 1 number';
+    }
+    if (!specialChar.test(password)) {
+      return 'Password must include at least 1 special character';
+    }
+
+    return '';
+  };
+
+  const validatePhone = (phone: string) => {
+    const clean = phone.replace(/\D/g, '');
+    if (clean.length !== 10) {
+      return 'Phone number must be exactly 10 digits';
+    }
+    return '';
+  };
+
+  const getValidationError = () => {
+    if (!name.trim()) return 'Name is required';
+
+    if (!email.trim()) return 'Email is required';
+    const emailError = validateEmail(email);
+    if (emailError) return emailError;
+
+    if (!password) return 'Password is required';
+
+    const passError = validatePassword(password);
+    if (passError) return passError;
+
+    if (!confirmPassword) return 'Confirm password is required';
+
+    if (password !== confirmPassword) return 'Passwords do not match';
+
+    if (!phone.trim()) return 'Phone number is required';
+
+    const phoneError = validatePhone(phone);
+    if (phoneError) return phoneError;
+
+    if (!agree) return 'Please accept Terms & Conditions';
+
+    return '';
+  };
+
+  const handleRegister = async () => {
+    const error = getValidationError();
+
+    if (error) {
       Toast.show({
         type: 'error',
-        text1: 'Please accept Terms & Condition',
+        text1: error,
       });
       return;
     }
 
-    if (password !== confirmPassword) {
-      Toast.show({
-        type: 'error',
-        text1: 'Passwords do not match',
+    try {
+      setIsSubmitting(true);
+
+      await registerUser({
+        fullName: name.trim(),
+        email: email.trim(),
+        password,
+        confirmPassword,
+        phoneNumber: phone.trim(),
+        acceptedTerms: agree,
       });
-      return;
-    }
 
-    Toast.show({
-      type: 'success',
-      text1: 'Registered Successfully 🎉',
-    });
+      Toast.show({
+        type: 'success',
+        text1: 'Registration Successful 🎉',
+      });
 
-    setTimeout(() => {
       navigation.navigate('Login');
-    }, 1000);
+    } catch (error: any) {
+      console.log('FULL ERROR:', error?.response?.data);
+
+      const data = error?.response?.data;
+
+      const message =
+        data?.message ||
+        data?.error ||
+        data?.errors?.[0]?.message ||
+        data?.errors?.[0] ||
+        error?.message ||
+        'Something went wrong';
+
+      Toast.show({
+        type: 'error',
+        text1: message,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -58,8 +154,8 @@ const RegisterScreen = ({navigation}: any) => {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
-        
+        contentContainerStyle={styles.scrollContent}
+      >
         {/* TOP SECTION */}
         <View style={styles.topSection}>
           <View style={styles.logoContainer}>
@@ -68,9 +164,7 @@ const RegisterScreen = ({navigation}: any) => {
 
           <Text style={styles.logoTitle}>BMS</Text>
 
-          <Text style={styles.logoSubtitle}>
-            BATTERY MANAGEMENT SYSTEM
-          </Text>
+          <Text style={styles.logoSubtitle}>BATTERY MANAGEMENT SYSTEM</Text>
 
           <Text style={styles.description}>
             Monitor, Protect and Optimize your battery{'\n'}
@@ -82,9 +176,7 @@ const RegisterScreen = ({navigation}: any) => {
         <View style={styles.formSection}>
           <Text style={styles.heading}>Create Account 🎉</Text>
 
-          <Text style={styles.headingSub}>
-            Join and start learning today.
-          </Text>
+          <Text style={styles.headingSub}>Join and start learning today.</Text>
 
           {/* NAME */}
           <View style={styles.fieldContainer}>
@@ -129,7 +221,8 @@ const RegisterScreen = ({navigation}: any) => {
 
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={() => setShowPassword(!showPassword)}>
+                onPress={() => setShowPassword(!showPassword)}
+              >
                 <Icon
                   name={showPassword ? 'eye-off' : 'eye'}
                   size={24}
@@ -155,11 +248,10 @@ const RegisterScreen = ({navigation}: any) => {
 
               <TouchableOpacity
                 activeOpacity={0.7}
-                onPress={() =>
-                  setShowConfirmPassword(!showConfirmPassword)
-                }>
+                onPress={() => setShowConfirmPassword(!showConfirmPassword)}
+              >
                 <Icon
-                  name={showConfirmPassword ? 'eye' : 'eye-off'}
+                  name={showConfirmPassword ? 'eye-off' : 'eye'}
                   size={24}
                   color="#000"
                 />
@@ -173,28 +265,29 @@ const RegisterScreen = ({navigation}: any) => {
 
             <TextInput
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={text => {
+                setPhone(text);
+                if (text) setPhoneError('');
+              }}
+              onBlur={() => validatePhone(phone)}
               placeholder="Enter your phone number"
               placeholderTextColor="#A1AEC4"
               keyboardType="phone-pad"
-              style={styles.input}
+              style={[styles.input, phoneError && styles.inputError]}
             />
+            {phoneError ? (
+              <Text style={styles.errorText}>{phoneError}</Text>
+            ) : null}
           </View>
 
           {/* TERMS */}
           <TouchableOpacity
             activeOpacity={0.8}
             style={styles.termsContainer}
-            onPress={() => setAgree(!agree)}>
-            
-            <View
-              style={[
-                styles.checkbox,
-                agree && styles.checkboxActive,
-              ]}>
-              {agree && (
-                <Icon name="check" size={18} color="#FFF" />
-              )}
+            onPress={() => setAgree(!agree)}
+          >
+            <View style={[styles.checkbox, agree && styles.checkboxActive]}>
+              {agree && <Icon name="check" size={18} color="#FFF" />}
             </View>
 
             <Text style={styles.termsText}>
@@ -205,10 +298,16 @@ const RegisterScreen = ({navigation}: any) => {
           {/* BUTTON */}
           <TouchableOpacity
             activeOpacity={0.9}
-            style={styles.signUpButton}
-            onPress={handleRegister}>
-            
-            <Text style={styles.signUpText}>SIGN UP</Text>
+            style={[
+              styles.signUpButton,
+              isSubmitting && styles.signUpButtonDisabled,
+            ]}
+            onPress={handleRegister}
+            disabled={isSubmitting}
+          >
+            <Text style={styles.signUpText}>
+              {isSubmitting ? 'REGISTERING...' : 'SIGN UP'}
+            </Text>
           </TouchableOpacity>
 
           {/* DIVIDER */}
@@ -222,29 +321,60 @@ const RegisterScreen = ({navigation}: any) => {
 
           {/* GOOGLE */}
           <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.googleButton}>
-            
-            <Icon
-              name="chrome"
-              size={28}
-              color="#4285F4"
-              style={{marginRight: 14}}
+            activeOpacity={0.9}
+            style={styles.googleButton}
+            onPress={async () => {
+              try {
+                await loginWithGoogle();
+              } catch (e) {
+                Toast.show({
+                  type: 'error',
+                  text1: 'Google login failed',
+                });
+              }
+            }}
+          >
+            <MaterialCommunityIcons
+              name="google"
+              size={26}
+              color="#EA4335"
+              style={{ marginRight: 14 }}
             />
+            <Text style={styles.googleText}>Google</Text>
+          </TouchableOpacity>
 
-            <Text style={styles.googleText}>
-              Continue with Google
-            </Text>
+          {/* MICROSOFT */}
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={[styles.googleButton, { marginBottom: 65 }]}
+            onPress={async () => {
+              try {
+                await loginWithMicrosoft();
+              } catch (e) {
+                Toast.show({
+                  type: 'error',
+                  text1: 'Microsoft login failed',
+                });
+              }
+            }}
+          >
+            <MaterialCommunityIcons
+              name="microsoft"
+              size={26}
+              color="#0078D4"
+              style={{ marginRight: 14 }}
+            />
+            <Text style={styles.googleText}>Microsoft</Text>
           </TouchableOpacity>
 
           {/* LOGIN */}
           <TouchableOpacity
             activeOpacity={0.7}
-            onPress={() => navigation.navigate('Login')}>
-            
+            onPress={() => navigation.navigate('Login')}
+          >
             <Text style={styles.loginText}>
-              Don’t have any account?
-              <Text style={styles.loginGreen}> Sign Up</Text>
+              Already have an account?
+              <Text style={styles.loginGreen}> Log In</Text>
             </Text>
           </TouchableOpacity>
 
@@ -376,6 +506,17 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 
+  inputError: {
+    borderColor: '#FF6B6B',
+  },
+
+  errorText: {
+    color: '#FF6B6B',
+    fontSize: 13,
+    fontWeight: '500',
+    marginTop: 6,
+  },
+
   passwordBox: {
     height: 68,
     borderWidth: 1.3,
@@ -441,6 +582,12 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
 
+  signUpButtonDisabled: {
+    backgroundColor: '#A8D5BA',
+    opacity: 0.7,
+    shadowOpacity: 0.1,
+  },
+
   signUpText: {
     color: '#000',
     fontSize: 20,
@@ -470,7 +617,7 @@ const styles = StyleSheet.create({
   googleButton: {
     height: 70,
     borderWidth: 1.3,
-    borderColor: '#D8DEE7',
+    borderColor: '#00E676',
     borderRadius: 18,
     backgroundColor: '#FFF',
     flexDirection: 'row',

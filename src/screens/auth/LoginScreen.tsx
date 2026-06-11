@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  SafeAreaView,
   View,
   Text,
   TextInput,
@@ -9,33 +8,90 @@ import {
   StatusBar,
   StyleSheet,
 } from 'react-native';
-
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
 import Toast from 'react-native-toast-message';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { loginUser } from '../../api/auth';
+import { loginWithGoogle, loginWithMicrosoft } from '../../api/auth.oauth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { jwtDecode } from 'jwt-decode';
 
 const LoginScreen = ({ navigation }: any) => {
-  const [email, setEmail] = useState('admin@bms.io');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
 
-  const handleLogin = () => {
-    if (!email || !password) {
+  const handleLogin = async () => {
+    try {
+      const response = await loginUser({
+        email,
+        password,
+      });
+
+      console.log('LOGIN RESPONSE =>', JSON.stringify(response.data, null, 2));
+
+      const data = response?.data?.data;
+
+      if (!data) {
+        Toast.show({
+          type: 'error',
+          text1: 'Login Failed',
+          text2: 'Invalid response from server',
+        });
+        return;
+      }
+
+      const accessToken = data?.accessToken;
+      const refreshToken = data?.refreshToken;
+      const user = data?.user;
+
+      // Get role from user object
+      let role = user?.role;
+
+      // Fallback: get role from JWT token
+      if (!role && accessToken) {
+        const decoded: any = jwtDecode(accessToken);
+
+        console.log('DECODED TOKEN =>', decoded);
+
+        role = decoded?.role;
+      }
+
+      role = String(role || '').toUpperCase();
+
+      console.log('USER =>', user);
+      console.log('ROLE =>', role);
+
+      await AsyncStorage.setItem('token', accessToken);
+
+      await AsyncStorage.setItem('refreshToken', refreshToken);
+
+      await AsyncStorage.setItem('user', JSON.stringify(user));
+
+      await AsyncStorage.setItem('role', role);
+
+      Toast.show({
+        type: 'success',
+        text1: 'Login Successful',
+        text2: `Role: ${role}`,
+      });
+
+      if (role === 'ADMIN') {
+        navigation.replace('AdminTabs');
+      } else {
+        navigation.replace('UserTabs');
+      }
+    } catch (error: any) {
+      console.log('LOGIN ERROR =>', error?.response?.data || error);
+
       Toast.show({
         type: 'error',
-        text1: 'Please enter email & password',
+        text1: 'Login Failed',
+        text2: error?.response?.data?.message || 'Invalid Credentials',
       });
-      return;
     }
-
-    Toast.show({
-      type: 'success',
-      text1: 'Login Successful 🎉',
-    });
-
-    setTimeout(() => {
-      navigation.navigate('MainTabs');
-    }, 1000);
   };
 
   return (
@@ -148,7 +204,10 @@ const LoginScreen = ({ navigation }: any) => {
               <Text style={styles.rememberText}>Remember me</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity activeOpacity={0.7}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => navigation.navigate('ForgotPassword')}
+            >
               <Text style={styles.forgotText}>Forgot password?</Text>
             </TouchableOpacity>
           </View>
@@ -172,9 +231,17 @@ const LoginScreen = ({ navigation }: any) => {
           </View>
 
           {/* GOOGLE */}
-          <TouchableOpacity activeOpacity={0.9} style={styles.socialButton}>
-            <Text style={styles.googleIcon}>G</Text>
-
+          <TouchableOpacity
+            activeOpacity={0.9}
+            style={styles.socialButton}
+            onPress={loginWithGoogle}
+          >
+            <MaterialCommunityIcons
+              name="google"
+              size={26}
+              color="#EA4335"
+              style={{ marginRight: 14 }}
+            />
             <Text style={styles.socialText}>Google</Text>
           </TouchableOpacity>
 
@@ -182,9 +249,14 @@ const LoginScreen = ({ navigation }: any) => {
           <TouchableOpacity
             activeOpacity={0.9}
             style={[styles.socialButton, { marginBottom: 65 }]}
+            onPress={loginWithMicrosoft}
           >
-            <Text style={styles.microsoftIcon}>⊞</Text>
-
+            <MaterialCommunityIcons
+              name="microsoft"
+              size={26}
+              color="#0078D4"
+              style={{ marginRight: 14 }}
+            />
             <Text style={styles.socialText}>Microsoft</Text>
           </TouchableOpacity>
 
@@ -446,7 +518,8 @@ const styles = StyleSheet.create({
   socialButton: {
     height: 74,
     borderRadius: 20,
-    backgroundColor: '#00E676',
+    borderColor: '#00E676',
+    borderWidth: 2,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',

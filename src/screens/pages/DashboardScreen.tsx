@@ -700,19 +700,32 @@ const DashboardScreen = () => {
             borderRadius: 12,
           }}
         >
-          <Text
+          <View
             style={{
-              fontSize: 18,
-              fontWeight: '700',
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
               marginBottom: 15,
             }}
           >
-            Add Device
-          </Text>
+            <Text
+              style={{
+                fontSize: 18,
+                fontWeight: '700',
+              }}
+            >
+              Add Device
+            </Text>
+
+            <TouchableOpacity onPress={() => setShowAddDevice(false)}>
+              <Icon name="x" size={24} color="#6B7280" />
+            </TouchableOpacity>
+          </View>
 
           {/* Device ID */}
           <TextInput
             placeholder="Device ID"
+            placeholderTextColor="#9CA3AF"
             value={deviceForm.deviceId}
             onChangeText={text =>
               setDeviceForm({
@@ -726,6 +739,7 @@ const DashboardScreen = () => {
           {/* Device Name */}
           <TextInput
             placeholder="Device Name"
+            placeholderTextColor="#9CA3AF"
             value={deviceForm.deviceName}
             onChangeText={text =>
               setDeviceForm({
@@ -739,6 +753,7 @@ const DashboardScreen = () => {
           {/* Data Subscription */}
           <TextInput
             placeholder="Data Subscription"
+            placeholderTextColor="#9CA3AF"
             value={deviceForm.dataSubscription}
             onChangeText={text =>
               setDeviceForm({
@@ -767,19 +782,26 @@ const DashboardScreen = () => {
                 })
               }
             >
-              <Picker.Item label="Select Battery Type" value="" />
-              <Picker.Item label="Lithium Iron" value="LITHIUM_IRON" />
+              <Picker.Item
+                label="Select Battery Type"
+                value=""
+                color="#9CA3AF"
+              />
+              <Picker.Item label="Lithium Iron" value="LITHIUM_IRON" color="#9CA3AF" />
               <Picker.Item
                 label="Lithium Iron Phosphate"
                 value="LITHIUM_IRON_PHOSPHATE"
+                color="#9CA3AF"
               />
               <Picker.Item
                 label="Nickel Metal Hydride"
                 value="NICKEL_METAL_HYDRIDE"
+                color="#9CA3AF"
               />
               <Picker.Item
                 label="Lead Acid Batteries"
                 value="LEAD_ACID_BATTERIES"
+                color="#9CA3AF"
               />
             </Picker>
           </View>

@@ -8,6 +8,7 @@ import AdminTabs from '../components/AdminTabs';
 import UserTabs from '../components/UserTabs';
 import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 import ResetPasswordScreen from '../screens/auth/ResetPasswordScreen';
+import AdminDeviceDetailsScreen from '../screens/pages/Admin/AdminDeviceDetailsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -21,6 +22,7 @@ const AppNavigator = () => {
       <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
 
       <Stack.Screen name="AdminTabs" component={AdminTabs} />
+      <Stack.Screen name="AdminDeviceDetails" component={AdminDeviceDetailsScreen} />
       <Stack.Screen name="UserTabs" component={UserTabs} />
       <Stack.Screen name="MainTabs" component={MainTabs} />
     </Stack.Navigator>

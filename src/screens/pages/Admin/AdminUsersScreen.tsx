@@ -1,294 +1,387 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  TextInput,
-  TouchableOpacity,
   FlatList,
-  Alert,
+  TextInput,
+  ActivityIndicator,
+  ScrollView,
 } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getUsers } from '../../../api/users';
 
 interface User {
   id: string;
-  name: string;
+  fullName: string;
   email: string;
-  role: 'Admin' | 'Manager' | 'User';
-  status: 'Active' | 'Inactive';
+  phoneNumber: string | null;
+  role: 'ADMIN' | 'USER';
+  status?: 'Active' | 'Inactive';
+  lastLoginAt: string | null;
+  assignedDevices?: number;
 }
 
-const AdminUsersScreen: React.FC = () => {
-  const [users, setUsers] = useState<User[]>([
-    {
-      id: '1',
-      name: 'Priya Natarajan',
-      email: 'priya.natarajan@example.com',
-      role: 'Admin',
-      status: 'Active',
-    },
-    {
-      id: '2',
-      name: 'Anil Kumar',
-      email: 'anil.kumar@example.com',
-      role: 'Manager',
-      status: 'Active',
-    },
-    {
-      id: '3',
-      name: 'Meena Iyer',
-      email: 'meena.iyer@example.com',
-      role: 'User',
-      status: 'Inactive',
-    },
-    {
-      id: '4',
-      name: 'Ravi Shankar',
-      email: 'ravi.shankar@example.com',
-      role: 'User',
-      status: 'Active',
-    },
-  ]);
-  const [searchText, setSearchText] = useState('');
+const StatCard = ({ title, value }: { title: string; value: number }) => (
+  <View style={styles.statCard}>
+    <Text style={styles.statTitle}>{title}</Text>
+    <Text style={styles.statValue}>{value}</Text>
+  </View>
+);
 
-  const filteredUsers = useMemo(
-    () =>
-      users.filter((user) => {
-        const query = searchText.toLowerCase().trim();
-        return (
-          user.name.toLowerCase().includes(query) ||
-          user.email.toLowerCase().includes(query) ||
-          user.role.toLowerCase().includes(query)
-        );
-      }),
-    [searchText, users]
-  );
+const AdminUsersScreen = () => {
+  const [loading, setLoading] = useState(true);
 
-  const handleToggleStatus = (userId: string) => {
-    setUsers((prevUsers) =>
-      prevUsers.map((user) =>
-        user.id === userId
-          ? {
-              ...user,
-              status: user.status === 'Active' ? 'Inactive' : 'Active',
-            }
-          : user
-      )
-    );
+  const [users, setUsers] = useState<User[]>([]);
+
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  const loadUsers = async () => {
+    try {
+      setLoading(true);
+
+      const token = await AsyncStorage.getItem('token');
+
+      console.log('TOKEN =>', token);
+
+      const response = await getUsers();
+
+      console.log('USERS RESPONSE =>', response);
+
+      setUsers(response.data || []);
+    } catch (error: any) {
+      console.log('ERROR =>', error.response?.status, error.response?.data);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleRemoveUser = (user: User) => {
-    Alert.alert(
-      'Remove User',
-      `Remove ${user.name} from the team?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: () =>
-            setUsers((prevUsers) => prevUsers.filter((item) => item.id !== user.id)),
-        },
-      ]
+  const totalUsers = users.length;
+
+  const activeUsers = users.filter(user => user.status === 'Active').length;
+  const adminUsers = users.filter(user => user.role === 'ADMIN').length;
+  const filteredUsers = useMemo(() => {
+    return users.filter(user => {
+      const matchesSearch =
+        (user.fullName || '').toLowerCase().includes(search.toLowerCase()) ||
+        (user.email || '').toLowerCase().includes(search.toLowerCase());
+
+      const matchesRole = roleFilter === 'All' || user.role === roleFilter;
+
+      const matchesStatus = statusFilter === 'All' || user.status === statusFilter;
+
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  }, [users, search, roleFilter, statusFilter]);
+
+  if (loading) {
+    return (
+      <View style={styles.loader}>
+        <ActivityIndicator size="large" color="#2F6BFF" />
+      </View>
     );
-  };
-
-  const renderUserItem = ({ item }: { item: User }) => (
-    <View style={styles.userCard}>
-      <View style={styles.userHeader}>
-        <View>
-          <Text style={styles.userName}>{item.name}</Text>
-          <Text style={styles.userEmail}>{item.email}</Text>
-        </View>
-        <View style={item.status === 'Active' ? styles.statusBadgeActive : styles.statusBadgeInactive}>
-          <Text style={styles.statusText}>{item.status}</Text>
-        </View>
-      </View>
-
-      <View style={styles.userDetails}>
-        <Text style={styles.userRole}>{item.role}</Text>
-        <View style={styles.actionRow}>
-          <TouchableOpacity
-            style={styles.actionButton}
-            onPress={() => handleToggleStatus(item.id)}
-          >
-            <Text style={styles.actionButtonText}>
-              {item.status === 'Active' ? 'Deactivate' : 'Activate'}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.actionButton, styles.removeButton]}
-            onPress={() => handleRemoveUser(item)}
-          >
-            <Text style={[styles.actionButtonText, styles.removeButtonText]}>
-              Remove
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </View>
-  );
+  }
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      {/* Header */}
+
       <View style={styles.header}>
         <Text style={styles.title}>Users</Text>
-        <Text style={styles.subtitle}>Manage admin and team accounts</Text>
+
+        <Text style={styles.subtitle}>Manage user accounts</Text>
       </View>
 
-      <View style={styles.searchContainer}>
-        <TextInput
-          value={searchText}
-          onChangeText={setSearchText}
-          placeholder="Search by name, email, or role"
-          placeholderTextColor="#999"
-          style={styles.searchInput}
-        />
+      {/* Summary Cards */}
+
+      <View style={styles.statsRow}>
+        <StatCard title="Total Users" value={totalUsers} />
+
+        <StatCard title="Active Users" value={activeUsers} />
+
+        <StatCard title="Admin Users" value={adminUsers} />
       </View>
 
-      {filteredUsers.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Text style={styles.emptyText}>No users match your search.</Text>
+      {/* Search */}
+
+      <TextInput
+        style={styles.searchInput}
+        placeholder="Search user..."
+        placeholderTextColor="#999"
+        value={search}
+        onChangeText={setSearch}
+      />
+
+      {/* Filters */}
+
+      <View style={styles.pickerBox}>
+        <Picker selectedValue={roleFilter} onValueChange={setRoleFilter}>
+          <Picker.Item label="All Roles" value="All" color='#999' />
+          <Picker.Item label="Admin" value="ADMIN" color='#999' />
+          <Picker.Item label="User" value="USER" color='#999' />
+        </Picker>
+      </View>
+
+      <View style={styles.pickerBox}>
+        <Picker selectedValue={statusFilter} onValueChange={setStatusFilter}>
+          <Picker.Item label="All Status" value="All" color='#999' />
+          <Picker.Item label="Active" value="Active" color='#999' />
+          <Picker.Item label="Inactive" value="Inactive" color='#999' />
+        </Picker>
+      </View>
+
+      {/* User Table */}
+      <ScrollView horizontal showsHorizontalScrollIndicator>
+        <View style={styles.tableContainer}>
+          {/* Header */}
+          <View style={[styles.tableRow, styles.tableHeader]}>
+            <Text style={[styles.headerCell, { width: 140 }]}>Name</Text>
+            <Text style={[styles.headerCell, { width: 220 }]}>Email</Text>
+            <Text style={[styles.headerCell, { width: 140 }]}>Phone</Text>
+            <Text style={[styles.headerCell, { width: 100 }]}>Devices</Text>
+            <Text style={[styles.headerCell, { width: 100 }]}>Role</Text>
+            <Text style={[styles.headerCell, { width: 100 }]}>Status</Text>
+            <Text style={[styles.headerCell, { width: 180 }]}>Last Login</Text>
+          </View>
+
+          {filteredUsers.length === 0 ? (
+            <View style={styles.emptyRow}>
+              <Text style={styles.emptyText}>No users found</Text>
+            </View>
+          ) : (
+            filteredUsers.map(user => (
+              <View key={user.id} style={styles.tableRow}>
+                <Text
+                  style={[styles.cellText, { width: 140, fontWeight: '600' }]}
+                >
+                  {user.fullName || (user as any).name}
+                </Text>
+
+                <Text style={[styles.cellText, { width: 220 }]}>
+                  {user.email}
+                </Text>
+
+                <Text style={[styles.cellText, { width: 140 }]}>
+                  {user.phoneNumber || 'N/A'}
+                </Text>
+
+                <View style={{ width: 100 }}>
+                  <View style={styles.deviceBadge}>
+                    <Text style={styles.deviceBadgeText}>
+                      {user.assignedDevices || 0}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text
+                  style={[
+                    styles.cellText,
+                    {
+                      width: 100,
+                      color: user.role === 'ADMIN' ? '#FACC15' : '#60A5FA',
+                      fontWeight: '600',
+                    },
+                  ]}
+                >
+                  {user.role}
+                </Text>
+
+                <Text
+                  style={[
+                    styles.cellText,
+                    {
+                      width: 100,
+                      color: '#22C55E',
+                      fontWeight: '600',
+                    },
+                  ]}
+                >
+                  Active
+                </Text>
+
+                <Text style={[styles.cellText, { width: 180 }]}>
+                  {user.lastLoginAt
+                    ? new Date(user.lastLoginAt).toLocaleString()
+                    : 'Never'}
+                </Text>
+              </View>
+            ))
+          )}
         </View>
-      ) : (
-        <FlatList
-          data={filteredUsers}
-          keyExtractor={(item) => item.id}
-          renderItem={renderUserItem}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
-    </View>
+      </ScrollView>
+    </ScrollView>
   );
 };
+
+export default AdminUsersScreen;
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f7fb',
-  },
-  header: {
-    backgroundColor: '#ffffff',
-    paddingTop: 20,
-    paddingBottom: 18,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e8ecf1',
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#1f2d3d',
-  },
-  subtitle: {
-    marginTop: 6,
-    fontSize: 14,
-    color: '#6b7a8a',
-  },
-  searchContainer: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-    paddingBottom: 8,
-  },
-  searchInput: {
-    backgroundColor: '#ffffff',
-    borderRadius: 10,
-    height: 48,
-    paddingHorizontal: 16,
-    color: '#1f2d3d',
-    borderWidth: 1,
-    borderColor: '#d7dee6',
-  },
-  listContent: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 24,
-  },
-  userCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 14,
+    backgroundColor: '#F6F7FB',
     padding: 16,
-    marginBottom: 14,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 6,
-    elevation: 2,
   },
-  userHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  userName: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#172b4d',
-  },
-  userEmail: {
-    marginTop: 4,
-    fontSize: 14,
-    color: '#677280',
-  },
-  statusBadgeActive: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: '#e6f7ff',
-  },
-  statusBadgeInactive: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: '#f9ecec',
-  },
-  statusText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#0b5f88',
-  },
-  userDetails: {
-    borderTopWidth: 1,
-    borderTopColor: '#f0f3f7',
-    paddingTop: 12,
-  },
-  userRole: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#44515d',
-    marginBottom: 10,
-  },
-  actionRow: {
-    flexDirection: 'row',
-    justifyContent: 'flex-start',
-  },
-  actionButton: {
-    backgroundColor: '#1f7aea',
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-  },
-  removeButton: {
-    backgroundColor: '#f3f3f5',
-  },
-  actionButtonText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#ffffff',
-  },
-  removeButtonText: {
-    color: '#d14436',
-  },
-  emptyState: {
+
+  loader: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  emptyText: {
+
+  header: {
+    marginBottom: 16,
+  },
+
+  title: {
+    fontSize: 24,
+    fontWeight: '700',
+  },
+
+  subtitle: {
+    color: '#8899BB',
+    marginTop: 4,
+  },
+
+  statsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+
+  statCard: {
+    width: '48%',
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    padding: 15,
+    marginBottom: 12,
+  },
+
+  statTitle: {
+    color: '#8899BB',
+    fontSize: 12,
+  },
+
+  statValue: {
+    fontSize: 24,
+    fontWeight: '700',
+    marginTop: 6,
+  },
+
+  searchInput: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    marginBottom: 12,
+  },
+
+  pickerBox: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    marginBottom: 12,
+  },
+
+  userCard: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+  },
+
+  userHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+
+  userName: {
     fontSize: 16,
-    color: '#7a8a9f',
+    fontWeight: '700',
+    color: '#111827',
+  },
+
+  userEmail: {
+    color: '#8899BB',
+    marginTop: 3,
+  },
+
+  statusText: {
+    fontWeight: '700',
+  },
+
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginVertical: 4,
+  },
+
+  label: {
+    color: '#8899BB',
+  },
+
+  value: {
+    color: '#111827',
+    fontWeight: '600',
+  },
+
+  tableContainer: {
+    backgroundColor: '#FFF',
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginTop: 12,
+  },
+
+  tableHeader: {
+    backgroundColor: '#F3F4F6',
+  },
+
+  tableRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+    paddingHorizontal: 12,
+    paddingVertical: 14,
+  },
+
+  headerCell: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#4A5A7A',
+  },
+
+  cellText: {
+    fontSize: 13,
+    color: '#111827',
+  },
+
+  deviceBadge: {
+    backgroundColor: 'rgba(68,138,255,0.15)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+    alignSelf: 'flex-start',
+  },
+
+  deviceBadgeText: {
+    color: '#448AFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+
+  emptyRow: {
+    padding: 20,
+    alignItems: 'center',
+  },
+
+  emptyText: {
+    color: '#8899BB',
   },
 });
-
-export default AdminUsersScreen;

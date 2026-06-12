@@ -1,13 +1,18 @@
 import React from 'react';
-import {View, TouchableOpacity, Text, StyleSheet} from 'react-native';
+import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-vector-icons/Feather';
 
-const BottomTabBar = ({state, descriptors, navigation}: any) => {
+const BottomTabBar = ({ state, navigation }: any) => {
   const icons: any = {
+    // User Tabs
     Home: 'home',
     Devices: 'cpu',
     Alerts: 'bell',
-    Admin: 'user',
+    Profile: 'user',
+
+    // Admin Tabs
+    Dashboard: 'home',
+    Users: 'users',
   };
 
   return (
@@ -19,6 +24,7 @@ const BottomTabBar = ({state, descriptors, navigation}: any) => {
           const event = navigation.emit({
             type: 'tabPress',
             target: route.key,
+            canPreventDefault: true,
           });
 
           if (!isFocused && !event.defaultPrevented) {
@@ -30,12 +36,14 @@ const BottomTabBar = ({state, descriptors, navigation}: any) => {
           <TouchableOpacity
             key={route.key}
             onPress={onPress}
-            style={styles.tab}>
+            style={styles.tab}
+          >
             <Icon
-              name={icons[route.name]}
+              name={icons[route.name] || 'circle'}
               size={22}
               color={isFocused ? '#00E676' : '#8FA0B8'}
             />
+
             <Text style={[styles.label, isFocused && styles.active]}>
               {route.name}
             </Text>
@@ -58,14 +66,19 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     alignItems: 'center',
   },
+
   tab: {
+    flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
   },
+
   label: {
     fontSize: 12,
     color: '#8FA0B8',
     marginTop: 4,
   },
+
   active: {
     color: '#00E676',
     fontWeight: '700',

@@ -7,10 +7,12 @@ import {
   TextInput,
   ActivityIndicator,
   ScrollView,
+  TouchableOpacity,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getUsers } from '../../../api/users';
+import Icon from 'react-native-vector-icons/Feather';
 
 interface User {
   id: string;
@@ -30,7 +32,7 @@ const StatCard = ({ title, value }: { title: string; value: number }) => (
   </View>
 );
 
-const AdminUsersScreen = () => {
+const AdminUsersScreen = ({ navigation }: any) => {
   const [loading, setLoading] = useState(true);
 
   const [users, setUsers] = useState<User[]>([]);
@@ -75,7 +77,8 @@ const AdminUsersScreen = () => {
 
       const matchesRole = roleFilter === 'All' || user.role === roleFilter;
 
-      const matchesStatus = statusFilter === 'All' || user.status === statusFilter;
+      const matchesStatus =
+        statusFilter === 'All' || user.status === statusFilter;
 
       return matchesSearch && matchesRole && matchesStatus;
     });
@@ -94,11 +97,17 @@ const AdminUsersScreen = () => {
       {/* Header */}
 
       <View style={styles.header}>
-        <Text style={styles.title}>Users</Text>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+        >
+          <Icon name="arrow-left" size={24} color="#111" />
+        </TouchableOpacity>
 
-        <Text style={styles.subtitle}>Manage user accounts</Text>
+        <Text style={styles.title}>Admin Users</Text>
+
+        <View style={{ width: 24 }} />
       </View>
-
       {/* Summary Cards */}
 
       <View style={styles.statsRow}>
@@ -123,17 +132,17 @@ const AdminUsersScreen = () => {
 
       <View style={styles.pickerBox}>
         <Picker selectedValue={roleFilter} onValueChange={setRoleFilter}>
-          <Picker.Item label="All Roles" value="All" color='#999' />
-          <Picker.Item label="Admin" value="ADMIN" color='#999' />
-          <Picker.Item label="User" value="USER" color='#999' />
+          <Picker.Item label="All Roles" value="All" color="#999" />
+          <Picker.Item label="Admin" value="ADMIN" color="#999" />
+          <Picker.Item label="User" value="USER" color="#999" />
         </Picker>
       </View>
 
       <View style={styles.pickerBox}>
         <Picker selectedValue={statusFilter} onValueChange={setStatusFilter}>
-          <Picker.Item label="All Status" value="All" color='#999' />
-          <Picker.Item label="Active" value="Active" color='#999' />
-          <Picker.Item label="Inactive" value="Inactive" color='#999' />
+          <Picker.Item label="All Status" value="All" color="#999" />
+          <Picker.Item label="Active" value="Active" color="#999" />
+          <Picker.Item label="Inactive" value="Inactive" color="#999" />
         </Picker>
       </View>
 
@@ -236,17 +245,36 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    marginBottom: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+    marginTop: 10,
   },
 
   title: {
     fontSize: 24,
     fontWeight: '700',
+    color: '#111',
   },
 
-  subtitle: {
-    color: '#8899BB',
-    marginTop: 4,
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 3,
   },
 
   statsRow: {

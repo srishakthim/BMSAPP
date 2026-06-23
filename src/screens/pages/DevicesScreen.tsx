@@ -184,12 +184,6 @@ const DevicesScreen = () => {
       <ScrollView>
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-            >
-              <Icon name="arrow-left" size={22} color="#111827" />
-            </TouchableOpacity>
 
             <Text style={styles.title}>Devices</Text>
           </View>

@@ -288,12 +288,6 @@ const AlertsScreen = ({ navigation }: any) => {
         }
       >
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-            <Icon name="arrow-left" size={24} color="#111" />
-          </TouchableOpacity>
 
           <Text style={styles.title}>My Alerts</Text>
 

@@ -1,72 +1,45 @@
-import axios from 'axios';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import API_URLS from './config';
+import api from './client';
 
-const getHeaders = async () => {
-  const token = await AsyncStorage.getItem('token');
-  console.log('TOKEN =>', token);
-
-  return {
-    Authorization: `Bearer ${token}`,
-    'Content-Type': 'application/json',
-  };
-};
-
-export const getMyDevices = async (page = 1, limit = 12) => {
-  const headers = await getHeaders();
-
-  const res = await axios.get(
-    `${API_URLS.BASE_URL}/devices/my-devices?page=${page}&limit=${limit}`,
-    { headers },
+export const getMyDevices = async (page = 1, limit = 20) => {
+  const response = await api.get(
+    `/devices/my-devices?page=${page}&limit=${limit}`,
   );
 
-  return res.data;
+  return response.data;
+};
+
+export const getDevices = async (page = 1, limit = 20) => {
+  const response = await api.get(`/devices?page=${page}&limit=${limit}`);
+
+  return response.data;
 };
 
 export const getDeviceById = async (id: string) => {
-  const headers = await getHeaders();
+  const response = await api.get(`/devices/${id}`);
 
-  const res = await axios.get(`${API_URLS.BASE_URL}/devices/${id}`, {
-    headers,
-  });
-
-  return res.data;
+  return response.data;
 };
 
-export const registerDevice = async (payload: {
-  deviceId: string;
-  deviceName: string;
-  dataSubscription: string;
-  batteryType: string;
-}) => {
-  const headers = await getHeaders();
+export const registerDevice = async (payload: any) => {
+  const response = await api.post('/devices/register', payload);
 
-  return axios.post(`${API_URLS.BASE_URL}/devices/register`, payload, {
-    headers,
-  });
+  return response.data;
 };
 
 export const updateDevice = async (deviceId: string, payload: any) => {
-  const headers = await getHeaders();
+  const response = await api.put(`/devices/${deviceId}`, payload);
 
-  return axios.put(`${API_URLS.BASE_URL}/devices/${deviceId}`, payload, {
-    headers,
-  });
+  return response.data;
 };
 
 export const deleteDevice = async (deviceId: string) => {
-  const headers = await getHeaders();
+  const response = await api.delete(`/devices/${deviceId}`);
 
-  return axios.delete(`${API_URLS.BASE_URL}/devices/${deviceId}`, { headers });
+  return response.data;
 };
 
-export const getDevices = async (page = 1, limit = 30) => {
-  const headers = await getHeaders();
+export const getDeviceMap = async () => {
+  const response = await api.get('/devices/map');
 
-  const res = await axios.get(
-    `${API_URLS.BASE_URL}/devices?page=${page}&limit=${limit}`,
-    { headers },
-  );
-
-  return res.data;
+  return response.data;
 };

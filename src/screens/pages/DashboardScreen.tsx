@@ -124,6 +124,8 @@ const DashboardScreen = () => {
 
         const soc = latest?.soc || 0;
 
+        const isOnline = device.status?.toUpperCase() === 'ONLINE';
+
         return {
           id: device.id,
           name: device.deviceName,
@@ -135,9 +137,9 @@ const DashboardScreen = () => {
           current: latest?.current || 0,
           temperature: latest?.temperature || 0,
 
-          status: device.status,
+          status: isOnline ? 'Online' : 'Offline',
 
-          statusColor: device.status === 'ONLINE' ? '#00E676' : '#FF5252',
+          statusColor: isOnline ? '#00E676' : '#FF5252',
 
           socColor: soc >= 80 ? '#00E676' : soc >= 40 ? '#FFB300' : '#FF5252',
         };
@@ -301,31 +303,6 @@ const DashboardScreen = () => {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <View style={styles.header}>
-          <Icon name="menu" size={24} color="#111" />
-
-          <View style={styles.headerRight}>
-            <View style={styles.batteryIcon}>
-              <Text>🔋</Text>
-            </View>
-
-            <Icon name="search" size={22} color="#111" />
-
-            <View style={styles.profile}>
-              <Text style={styles.profileText}>{userProfile.initials}</Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.titleBox}>
-          <Text style={styles.title}>My Battery Dashboard</Text>
-
-          <Text style={styles.subTitle}>
-            Real-time overview of {userProfile.userName} assigned battery
-            systems
-          </Text>
-        </View>
-
         <View
           style={{
             flexDirection: 'row',
@@ -554,11 +531,11 @@ const DashboardScreen = () => {
                     >
                       <View
                         style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 4,
+                          width: 10,
+                          height: 10,
+                          borderRadius: 5,
                           backgroundColor: device.statusColor,
-                          marginRight: 6,
+                          marginRight: 8,
                         }}
                       />
 
@@ -787,7 +764,11 @@ const DashboardScreen = () => {
                 value=""
                 color="#9CA3AF"
               />
-              <Picker.Item label="Lithium Iron" value="LITHIUM_IRON" color="#9CA3AF" />
+              <Picker.Item
+                label="Lithium Iron"
+                value="LITHIUM_IRON"
+                color="#9CA3AF"
+              />
               <Picker.Item
                 label="Lithium Iron Phosphate"
                 value="LITHIUM_IRON_PHOSPHATE"
@@ -842,47 +823,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    padding: 16,
-  },
-
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-
-  batteryIcon: {
-    marginRight: 12,
-  },
-
-  profile: {
-    marginLeft: 12,
-    backgroundColor: '#2F6BFF',
-    padding: 8,
-    borderRadius: 8,
-  },
-
-  profileText: {
-    color: '#fff',
-    fontWeight: '700',
-  },
-
-  titleBox: {
-    paddingHorizontal: 16,
-  },
-
-  title: {
-    fontSize: 22,
-    fontWeight: '700',
-  },
-
-  subTitle: {
-    color: '#777',
-    marginTop: 4,
   },
 
   filterBox: {

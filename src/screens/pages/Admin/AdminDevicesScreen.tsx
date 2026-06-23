@@ -140,15 +140,7 @@ const AdminDevicesScreen = () => {
 
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-            >
-              <Icon name="arrow-left" size={22} color="#111827" />
-            </TouchableOpacity>
-
             <View>
-              <Text style={styles.title}>Devices</Text>
               <Text style={styles.subtitle}>
                 Manage and monitor battery devices
               </Text>

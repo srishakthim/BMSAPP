@@ -11,7 +11,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Dimensions } from 'react-native';
 import { LineChart } from 'react-native-chart-kit';
-
 import {
   getDashboardSummary,
   getSocDistribution,
@@ -21,6 +20,7 @@ import {
   getSocTrend,
 } from '../../../api/dashboard';
 import { liveStreamService } from '../../../api/liveStreamService';
+import { useNavigation } from '@react-navigation/native';
 
 const AdminDashboardScreen = () => {
   const [loading, setLoading] = useState(true);
@@ -32,6 +32,7 @@ const AdminDashboardScreen = () => {
   const [devices, setDevices] = useState<any[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
   const [socTrend, setSocTrend] = useState<any[]>([]);
+  const navigation = useNavigation();
 
   const [userProfile, setUserProfile] = useState({
     userName: 'Admin User',

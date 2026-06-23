@@ -8,5 +8,8 @@ module.exports = {
         path: '.env',
       },
     ],
+
+    // MUST BE LAST
+    'react-native-reanimated/plugin',
   ],
 };

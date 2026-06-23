@@ -79,9 +79,9 @@ const LoginScreen = ({ navigation }: any) => {
       });
 
       if (role === 'ADMIN') {
-        navigation.replace('AdminTabs');
+        navigation.replace('AdminDrawer');
       } else {
-        navigation.replace('UserTabs');
+        navigation.replace('UserDrawerContent');
       }
     } catch (error: any) {
       console.log('LOGIN ERROR =>', error?.response?.data || error);

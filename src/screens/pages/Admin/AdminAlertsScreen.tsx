@@ -405,18 +405,6 @@ const AdminAlertsScreen = ({ navigation }: any) => {
           />
         }
       >
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-            <Icon name="arrow-left" size={24} color="#111" />
-          </TouchableOpacity>
-
-          <Text style={styles.title}>Admin Alerts</Text>
-
-          <View style={{ width: 24 }} />
-        </View>
         {/* Stats */}
         <View style={styles.statsGrid}>
           <StatCard

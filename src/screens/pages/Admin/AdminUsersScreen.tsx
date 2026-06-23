@@ -94,20 +94,6 @@ const AdminUsersScreen = ({ navigation }: any) => {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Header */}
-
-      <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Icon name="arrow-left" size={24} color="#111" />
-        </TouchableOpacity>
-
-        <Text style={styles.title}>Admin Users</Text>
-
-        <View style={{ width: 24 }} />
-      </View>
       {/* Summary Cards */}
 
       <View style={styles.statsRow}>

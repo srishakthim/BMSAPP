@@ -38,7 +38,13 @@ export default function UserDrawerContent(props: any) {
       id: 'live-monitor',
       label: 'Live Monitor',
       icon: 'activity',
-      screen: 'Live Monitor',
+      screen: 'Monitor',
+    },
+    {
+      id: 'map',
+      label: 'Map',
+      icon: 'map',
+      screen: 'Map',
     },
     {
       id: 'analytics',

@@ -2,6 +2,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { DrawerContentScrollView } from '@react-navigation/drawer';
 import Icon from 'react-native-vector-icons/Feather';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
 
 export default function AdminDrawer(props: any) {
   const menus = [
@@ -41,6 +43,11 @@ export default function AdminDrawer(props: any) {
       screen: 'Map',
     },
     {
+      label: 'Audit Logs',
+      icon: 'clipboard',
+      screen: 'AuditLogs',
+    },
+    {
       label: 'Users',
       icon: 'users',
       screen: 'Users',
@@ -54,6 +61,11 @@ export default function AdminDrawer(props: any) {
       label: 'Profile',
       icon: 'user',
       screen: 'Profile',
+    },
+    {
+      label: 'Logout',
+      icon: 'log-out',
+      screen: 'Logout',
     },
   ];
 
@@ -86,7 +98,36 @@ export default function AdminDrawer(props: any) {
             <TouchableOpacity
               key={item.screen}
               style={[styles.menuItem, focused && styles.activeMenuItem]}
-              onPress={() => props.navigation.navigate(item.screen)}
+              onPress={async () => {
+                if (item.screen === 'Logout') {
+                  Alert.alert('Logout', 'Are you sure you want to logout?', [
+                    {
+                      text: 'Cancel',
+                      style: 'cancel',
+                    },
+                    {
+                      text: 'Logout',
+                      style: 'destructive',
+                      onPress: async () => {
+                        try {
+                          await AsyncStorage.clear();
+
+                          props.navigation.closeDrawer();
+
+                          props.navigation.reset({
+                            index: 0,
+                            routes: [{ name: 'Login' }],
+                          });
+                        } catch (e) {
+                          console.log(e);
+                        }
+                      },
+                    },
+                  ]);
+                } else {
+                  props.navigation.navigate(item.screen);
+                }
+              }}
             >
               <Icon
                 name={item.icon}

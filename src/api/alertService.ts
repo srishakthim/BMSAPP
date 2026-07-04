@@ -38,27 +38,21 @@ export const getRecentAlerts = async (limit = 10) => {
 
 // Acknowledge Alert
 export const acknowledgeAlert = async (alertId: string) => {
-  const response = await api.patch(
-    `/alerts/${alertId}/acknowledge`,
-  );
+  const response = await api.patch(`/alerts/${alertId}/acknowledge`);
 
   return response.data;
 };
 
 // Resolve Alert
 export const resolveAlert = async (alertId: string) => {
-  const response = await api.patch(
-    `/alerts/${alertId}/resolve`,
-  );
+  const response = await api.patch(`/alerts/${alertId}/resolve`);
 
   return response.data;
 };
 
 // Delete Alert
 export const deleteAlert = async (alertId: string) => {
-  const response = await api.delete(
-    `/alerts/${alertId}`,
-  );
+  const response = await api.delete(`/alerts/${alertId}`);
 
   return response.data;
 };

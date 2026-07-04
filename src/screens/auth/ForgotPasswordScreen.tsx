@@ -29,7 +29,6 @@ const ForgotPasswordScreen = ({ navigation }: any) => {
         type: 'success, check your email for reset instructions',
         text1: res.data.message || 'Reset link sent',
       });
-
     } catch (err: any) {
       Toast.show({
         type: 'error',

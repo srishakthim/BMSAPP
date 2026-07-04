@@ -1,15 +1,43 @@
 import api from './client';
 
-export const getMyDevices = async (page = 1, limit = 20) => {
-  const response = await api.get(
-    `/devices/my-devices?page=${page}&limit=${limit}`,
-  );
+export const getMyDevices = async (params?: {
+  page?: number;
+  limit?: number;
+}) => {
+  const query: string[] = [];
+
+  if (params?.page) {
+    query.push(`page=${params.page}`);
+  }
+
+  if (params?.limit) {
+    query.push(`limit=${params.limit}`);
+  }
+
+  const url = `/devices/my-devices${query.length ? `?${query.join('&')}` : ''}`;
+
+  const response = await api.get(url);
 
   return response.data;
 };
 
-export const getDevices = async (page = 1, limit = 20) => {
-  const response = await api.get(`/devices?page=${page}&limit=${limit}`);
+export const getDevices = async (params?: {
+  page?: number;
+  limit?: number;
+}) => {
+  const query: string[] = [];
+
+  if (params?.page) {
+    query.push(`page=${params.page}`);
+  }
+
+  if (params?.limit) {
+    query.push(`limit=${params.limit}`);
+  }
+
+  const url = `/devices${query.length ? `?${query.join('&')}` : ''}`;
+
+  const response = await api.get(url);
 
   return response.data;
 };
@@ -40,6 +68,14 @@ export const deleteDevice = async (deviceId: string) => {
 
 export const getDeviceMap = async () => {
   const response = await api.get('/devices/map');
+
+  return response.data;
+};
+
+export const assignDevice = async (deviceId: string, userId: string) => {
+  const response = await api.patch(`/devices/${deviceId}/assign`, {
+    userId,
+  });
 
   return response.data;
 };

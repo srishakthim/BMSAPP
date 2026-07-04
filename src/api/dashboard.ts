@@ -7,15 +7,11 @@ export const getDashboardSummary = (userId?: string) =>
     params: userId ? { userId } : {},
   });
 
-export const getSocDistribution = () =>
-  api.get('/dashboard/soc-distribution');
+export const getSocDistribution = () => api.get('/dashboard/soc-distribution');
 
 /* Analytics */
 
-export const getSocTrend = (
-  deviceId?: string,
-  range: string = '24h',
-) =>
+export const getSocTrend = (deviceId?: string, range: string = '24h') =>
   api.get('/analytics/soc-trend', {
     params: {
       deviceId,
@@ -23,9 +19,7 @@ export const getSocTrend = (
     },
   });
 
-export const getFleetSummary = (
-  range: string = '24h',
-) =>
+export const getFleetSummary = (range: string = '24h') =>
   api.get('/analytics/fleet-summary', {
     params: {
       range,
@@ -34,16 +28,12 @@ export const getFleetSummary = (
 
 /* Devices */
 
-export const getDevices = () =>
-  api.get('/devices');
+export const getDevices = () => api.get('/devices');
 
-export const getMyDevices = () =>
-  api.get('/devices/my-devices');
+export const getMyDevices = () => api.get('/devices/my-devices');
 
 /* Alerts */
 
-export const getRecentAlerts = () =>
-  api.get('/alerts/recent');
+export const getRecentAlerts = () => api.get('/alerts/recent');
 
-export const getAlertSummary = () =>
-  api.get('/alerts/summary');
+export const getAlertSummary = () => api.get('/alerts/summary');

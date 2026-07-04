@@ -6,10 +6,7 @@ const API_BASE = API_URLS.BASE_URL;
 class LiveStreamService {
   private eventSource: EventSource | null = null;
 
-  connect(
-    onData: (data: any) => void,
-    onError?: (err: any) => void,
-  ) {
+  connect(onData: (data: any) => void, onError?: (err: any) => void) {
     try {
       this.disconnect();
 

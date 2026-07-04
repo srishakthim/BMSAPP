@@ -1181,10 +1181,6 @@ export default function UserReportsScreen() {
           (Array.isArray(alerts)
             ? alerts.length > 0
             : alerts.alerts?.length > 0)
-        ) && (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No alert records available.</Text>
-          </View>
         )}
 
       {!loading && tab === 'monthly' && (

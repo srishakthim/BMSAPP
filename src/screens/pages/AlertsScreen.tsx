@@ -288,7 +288,6 @@ const AlertsScreen = ({ navigation }: any) => {
         }
       >
         <View style={styles.header}>
-
           <Text style={styles.title}>My Alerts</Text>
 
           <View style={{ width: 24 }} />

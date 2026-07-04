@@ -4,6 +4,7 @@ const defaultConfig = getDefaultConfig(__dirname);
 
 const config = {
   resolver: {
+    sourceExts: [...defaultConfig.resolver.sourceExts, 'mjs', 'cjs'],
     blockList: [
       // Android build outputs
       /android\/build\/.*/,

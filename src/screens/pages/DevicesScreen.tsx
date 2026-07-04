@@ -184,7 +184,6 @@ const DevicesScreen = () => {
       <ScrollView>
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-
             <Text style={styles.title}>Devices</Text>
           </View>
 

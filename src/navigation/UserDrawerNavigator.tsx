@@ -6,6 +6,8 @@ import UserTabs from '../components/UserTabs';
 import UserDrawerContent from '../components/UserDrawerContent';
 import AnalyticsScreen from '../screens/pages/AnalyticsScreen';
 import ReportsScreen from '../screens/pages/ReportsScreen';
+import MonitorScreen from '../screens/pages/MonitorScreen';
+import MapScreen from '../screens/pages/MapScreen';
 // import SettingsScreen from '../screens/pages/SettingsScreen';
 
 const Drawer = createDrawerNavigator();
@@ -63,14 +65,9 @@ export default function UserDrawerNavigator() {
         }}
       />
 
-      {/* Uncomment when available */}
-
       <Drawer.Screen name="Reports" component={ReportsScreen} />
-
-      {/* <Drawer.Screen
-        name="Settings"
-        component={SettingsScreen}
-      /> */}
+      <Drawer.Screen name="Monitor" component={MonitorScreen} />
+      <Drawer.Screen name="Map" component={MapScreen} />
     </Drawer.Navigator>
   );
 }

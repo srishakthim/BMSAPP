@@ -69,9 +69,7 @@ export const getAuditReport = async (filters: any = {}) => {
   return response.data;
 };
 
-// ==========================
 // User Reports (Missing APIs)
-// ==========================
 
 export const getUserPerformanceReport = async (filters: UserReportFilters) => {
   const response = await api.get('/reports/user-performance', {
